@@ -3,10 +3,11 @@ library(Matrix)
 library(tidyverse)
 library(patchwork)
 
-setwd("/Users/jonas.koeppel/Library/CloudStorage/OneDrive-Personal/postdoc/submission/git")
+# Run from the repository root or set SHRED_ROOT to the checkout directory.
+setwd(Sys.getenv("SHRED_ROOT", unset = "."))
 
 # ---- Loading cell ranger objects ----
-run_dir <- "/Users/jonas.koeppel/Library/CloudStorage/OneDrive-Personal/postdoc/data/scShred/cellranger/tx_Shred_v2"
+run_dir <- Sys.getenv("SHRED_CELLRANGER", unset = "scShred/cellranger/tx_Shred_v2")
 data_dir <- file.path(run_dir, "outs", "filtered_feature_bc_matrix")
 
 # ---- Load counts ----

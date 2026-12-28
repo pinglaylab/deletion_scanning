@@ -4,7 +4,9 @@ library(GenomicAlignments)
 library(Biostrings)
 library(fuzzyjoin)
 
-setwd("/Users/jonas.koeppel/Library/CloudStorage/OneDrive-Personal/postdoc/submission/git")
+# Run from the repository root or set SHRED_ROOT to the checkout directory.
+setwd(Sys.getenv("SHRED_ROOT", unset = "."))
+dir.create("prc_data/deletions_prc/bam_reads", recursive = TRUE, showWarnings = FALSE)
 
 chr_list <- sprintf("chr%s",c(seq(1,22,1), "X", "Y"))
 
@@ -169,7 +171,7 @@ sites_PB_5k_R1 <- read_tsv("./prc_data/bc/sites_PB_5k_R1.tsv") %>% mutate(cell_l
 sites_PB_50k <- read_tsv("./prc_data/bc/sites_PB_50k.tsv") %>% mutate(cell_line = "50k")
 sites_L10K <- read_tsv("./prc_data/bc/sites_L10K.tsv") %>% mutate(cell_line = "L10K")
 sites_L10K_GFP <- read_tsv("./prc_data/bc/sites_L10K_GFP.tsv") %>% mutate(cell_line = "L10K")
-sites_1KV3 <- read_tsv("./prc_data/bc/sites_1KV3.tsv") %>% mutate(cell_line = "1KV3")
+sites_1KV3 <- read_tsv("./prc_data/bc/sites_1kV3.tsv") %>% mutate(cell_line = "1KV3")
 
 # Deletion files
 files_mn_split <- list.files(path = "./nanopore/raw_data/deletions", pattern = "_deletions.tsv$", full.names = TRUE)

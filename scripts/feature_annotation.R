@@ -2,7 +2,8 @@ library(GenomicRanges)
 library(tidyverse)
 library(rtracklayer)
 
-setwd("/Users/jonas.koeppel/Library/CloudStorage/OneDrive-Personal/postdoc/submission/git")
+# Run from the repository root or set SHRED_ROOT to the checkout directory.
+setwd(Sys.getenv("SHRED_ROOT", unset = "."))
 
 # Load in deletions and annotation files
 deletions_final <- read_tsv("./prc_data/deletions_prc/deletions_final.tsv")

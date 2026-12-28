@@ -1,11 +1,16 @@
-rawdata="/path/to/rawdata/"
+#!/usr/bin/env bash
+# Keep sample files and outputs relative to the run directory.
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+ref_dir="${SHRED_REF_DIR:-$script_dir/../refgenome}"
+rawdata="${SHRED_RAW_DIR:-raw}"
+mkdir -p mapped fastq || exit 1
 
 # ==== Mapping pipeline 1 ====
   # (1) UMI extraction and quality filtering with fastp.
   # The UMI is the first 10 bases of read2.
   while read -r SAMPLE; do
-    R1="$rawdata/${SAMPLE}"_S*_L001_R1_001.fastq.gz
-    R2="$rawdata/${SAMPLE}"_S*_L001_R2_001.fastq.gz
+    R1=("$rawdata/${SAMPLE}"_S*_L001_R1_001.fastq.gz)
+    R2=("$rawdata/${SAMPLE}"_S*_L001_R2_001.fastq.gz)
 
     fastp \
         --umi \
@@ -13,13 +18,13 @@ rawdata="/path/to/rawdata/"
         --umi_len=10 \
         --disable_adapter_trimming \
         --trim_poly_g \
-        -i $R1 \
-        -I $R2 \
+        -i "${R1[@]}" \
+        -I "${R2[@]}" \
         -o "fastq/${SAMPLE}_fastp_R1.fastq" \
         -O "fastq/${SAMPLE}_fastp_R2.fastq" \
         --average_qual 15 \
         --thread 10
-done < $rawdata/samples.txt
+done < "$rawdata/samples.txt"
 
 # (2) Trim CS1 #TTGCTAGGACCGGCCTTAAAGC 
 while read -r SAMPLE; do
@@ -31,7 +36,7 @@ while read -r SAMPLE; do
     -p "fastq/${SAMPLE}_trimmed_R2.fastq" \
     "fastq/${SAMPLE}_fastp_R1.fastq" \
     "fastq/${SAMPLE}_fastp_R2.fastq"
-done < $rawdata/samples.txt
+done < "$rawdata/samples.txt"
 
 # (3) Find the beacon barcode and attach to the read header
 while read -r SAMPLE; do
@@ -49,7 +54,7 @@ while read -r SAMPLE; do
     -O "fastq/${SAMPLE}_bc_R2.fastq" \
     --average_qual 15 \
     --thread 4
-done < $rawdata/samples.txt
+done < "$rawdata/samples.txt"
 
 # (4) Check for correct sequence beyond barcode (will be different for constructs) # GTGGCCACGCA GCTCAC
 while read -r SAMPLE; do
@@ -61,7 +66,7 @@ while read -r SAMPLE; do
     -p "fastq/${SAMPLE}_bc_target_R2.fastq" \
     "fastq/${SAMPLE}_bc_R1.fastq" \
     "fastq/${SAMPLE}_bc_R2.fastq"
-done < $rawdata/samples.txt
+done < "$rawdata/samples.txt"
 
 # (5) Only keep reads that map into the PB/LV/SB ITRs
 # Lenti TGCTAGAGATTTTCCACACT
@@ -78,13 +83,13 @@ while read -r SAMPLE; do
     -a CCCTAGAAAGATAGTCTGCG \
     -o "fastq/${SAMPLE}_ITR.fastq.gz" \
     "fastq/${SAMPLE}_bc_target_R1.fastq"
-done < $rawdata/samples.txt
+done < "$rawdata/samples.txt"
 
 # Alignment
 # trimmed reads
 while read SAMPLE; do
-    bwa mem -Y -t 12 /net/shendure/vol8/projects/jonas/nobackup/genome/genome.fa fastq/${SAMPLE}_ITR.fastq.gz > mapped/${SAMPLE}.sam.temp
-done < $rawdata/samples.txt
+    bwa mem -Y -t 12 "$ref_dir/genome.fa" fastq/${SAMPLE}_ITR.fastq.gz > mapped/${SAMPLE}.sam.temp
+done < "$rawdata/samples.txt"
 
 # Combined processing loop: sort, dedup UMIs, index, and convert to bed
 while read SAMPLE; do
@@ -110,10 +115,10 @@ while read SAMPLE; do
     
     echo "  Completed processing for sample: ${SAMPLE}"
     echo "----------------------------------------"
-done < $rawdata/samples.txt
+done < "$rawdata/samples.txt"
 
 # identify insertion sites
 while read SAMPLE; do
-    python /path/to/collapse_barcodes.py mapped/${SAMPLE}.bed
-done < $rawdata/samples.txt
+    python "$script_dir/collapse_barcodes.py" mapped/${SAMPLE}.bed
+done < "$rawdata/samples.txt"
 

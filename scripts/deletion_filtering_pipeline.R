@@ -1,7 +1,9 @@
 library(tidyverse)
 library(fuzzyjoin)
 
-setwd("/Users/jonas.koeppel/Library/CloudStorage/OneDrive-Personal/postdoc/submission/git")
+# Run from the repository root or set SHRED_ROOT to the checkout directory.
+setwd(Sys.getenv("SHRED_ROOT", unset = "."))
+dir.create("prc_data/deletions_prc", recursive = TRUE, showWarnings = FALSE)
 
 # ==== Defining functions ====
 rc <- function(x) {toupper(spgs::reverseComplement(x))}
@@ -106,7 +108,7 @@ sites_PB_5k_R1 <- read_tsv("./prc_data/bc/sites_PB_5k_R1.tsv") %>% mutate(cell_l
 sites_PB_50k <- read_tsv("./prc_data/bc/sites_PB_50k.tsv") %>% mutate(cell_line = "50k")
 sites_L10K <- read_tsv("./prc_data/bc/sites_L10K.tsv") %>% mutate(cell_line = "L10K")
 sites_L10K_GFP <- read_tsv("./prc_data/bc/sites_L10K_GFP.tsv") %>% mutate(cell_line = "L10K")
-sites_1KV3 <- read_tsv("./prc_data/bc/sites_1KV3.tsv") %>% mutate(cell_line = "1KV3")
+sites_1KV3 <- read_tsv("./prc_data/bc/sites_1kV3.tsv") %>% mutate(cell_line = "1KV3")
 
 bed_50k <- list.files(path = "./prc_data/deletions", pattern = "^50k.*\\.bed.gz$", full.names = TRUE)
 bed_5k <- list.files(path = "./prc_data/deletions", pattern = "^5K_d15.*\\.bed.gz$", full.names = TRUE)
@@ -132,9 +134,9 @@ deletions_5k_d3 <- read_deletions(bed_5k_d3, "deletions_5k_d3") %>% mutate(sampl
 deletions_5k_d15 <- read_deletions(bed_5k, "deletions_5k_d15") %>% mutate(sample = paste(ploidy, day, replicate))
 
 # save combined deletions
-bind_rows(deletions_5k, deletions_5k_d3a, deletions_5k_d3b, deletions_5k_d3_pA) %>% write_tsv("/Users/jonas.koeppel/Library/CloudStorage/OneDrive-Personal/postdoc/data/prc_data/deletions_prc/deletions_5k_raw.tsv.gz")
-bind_rows(deletions_min5ka, deletions_min5kb, deletions_min5kc) %>% write_tsv("/Users/jonas.koeppel/Library/CloudStorage/OneDrive-Personal/postdoc/data/prc_data/deletions_prc/deletions_min5k_raw.tsv.gz")
-bind_rows(deletions_L10K_d3, deletions_L10K_d15, deletions_L10K_d25) %>% write_tsv("/Users/jonas.koeppel/Library/CloudStorage/OneDrive-Personal/postdoc/data/prc_data/deletions_prc/deletions_L10K_raw.tsv.gz")
+bind_rows(deletions_5k, deletions_5k_d3a, deletions_5k_d3b, deletions_5k_d3_pA) %>% write_tsv("./prc_data/deletions_prc/deletions_5k_raw.tsv.gz")
+bind_rows(deletions_min5ka, deletions_min5kb, deletions_min5kc) %>% write_tsv("./prc_data/deletions_prc/deletions_min5k_raw.tsv.gz")
+bind_rows(deletions_L10K_d3, deletions_L10K_d15, deletions_L10K_d25) %>% write_tsv("./prc_data/deletions_prc/deletions_L10K_raw.tsv.gz")
 
 
 # ==== Map deletions to beacon barcodes ====

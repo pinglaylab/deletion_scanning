@@ -1,6 +1,7 @@
 library(tidyverse)
 
-setwd("/Users/jonas.koeppel/Library/CloudStorage/OneDrive-Personal/postdoc/submission/git")
+# Run from the repository root or set SHRED_ROOT to the checkout directory.
+setwd(Sys.getenv("SHRED_ROOT", unset = "."))
 
 # ==== Functions ====
 compute_deletion_label <- function(df, type = "translocation") {
@@ -47,7 +48,7 @@ map_barcodes_to_clones <- function(df, max_dist = 1, name) {
     slice_min(dist, with_ties = FALSE) %>%
     ungroup() %>%
     transmute(cell, barcode = barcode.y, clone, chr, position, start, chr_2, end, strand, strand_2, n_umi)
-  write_tsv(mapped_df, paste0("./scShred/deletions/", name, ".tsv.gz"))
+  write_tsv(mapped_df, paste0("./scShred/", name, "_mapped.tsv.gz"))
   return(mapped_df)
 }
 
